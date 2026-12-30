@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clearline Home &amp; Studio Cleaning — Concept Redesign | Mohammad Lawal</title>
+<meta name="description" content="Interactive concept demo: a conversion-focused small-business cleaning website with services, an instant package estimator, FAQ and a working Book a Quote flow.">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* ---- Concept site theme (reuses tokens from styles.css) ---- */
+  .cl-nav {
+    background: rgba(7, 13, 24, 0.7);
+    border-bottom: 1px solid var(--border);
+  }
+  .cl-nav .inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 62px;
+  }
+  .cl-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--text); font-weight: 800; font-size: 1.05rem; }
+  .cl-brand:hover { text-decoration: none; }
+  .cl-brand svg { flex: none; }
+  .cl-links { display: none; align-items: center; gap: 22px; }
+  .cl-links a { color: var(--muted); font-weight: 600; font-size: 0.92rem; }
+  .cl-links a:hover { color: var(--text); text-decoration: none; }
+  .cl-actions { display: flex; align-items: center; gap: 8px; }
+  .hamburger {
+    display: inline-flex; flex-direction: column; justify-content: center; gap: 4px;
+    width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border-strong);
+    background: transparent; cursor: pointer; padding: 0 10px;
+  }
+  .hamburger span { display: block; height: 2px; background: var(--text); border-radius: 2px; }
+  .cl-mobile-menu {
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+  }
+  .cl-mobile-menu.open { display: flex; }
+  .cl-mobile-menu a {
+    padding: 11px 4px; color: var(--text); font-weight: 600; border-bottom: 1px solid var(--border);
+  }
+  .cl-mobile-menu a:last-child { border-bottom: 0; }
+  .cl-mobile-menu a:hover { text-decoration: none; color: var(--accent); }
+  @media (min-width: 800px) {
+    .cl-links { display: flex; }
+    .hamburger { display: none; }
+    .cl-mobile-menu { display: none !important; }
+  }
+
+  .cl-hero { padding: 46px 0 40px; }
+  .cl-hero h1 { font-size: clamp(2rem, 6vw, 3.2rem); max-width: 620px; }
+  .cl-hero p.lead { font-size: 1.08rem; color: var(--muted); max-width: 560px; }
+  .trust-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .trust-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 13px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 0.82rem; font-weight: 600; color: var(--text);
+  }
+  .trust-chip svg { color: var(--accent); flex: none; }
+
+  .service-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent-soft); color: var(--accent); margin-bottom: 12px;
+  }
+  .service-card h3 { margin-bottom: 4px; }
+  .service-card .from { color: var(--accent); font-weight: 800; font-size: 0.9rem; margin-bottom: 6px; }
+
+  /* Estimator */
+  .estimator-grid { display: grid; gap: 20px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .estimator-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; } }
+  .check-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .check-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 13px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong); background: rgba(7, 13, 24, 0.6);
+    font-size: 0.86rem; cursor: pointer; user-select: none;
+  }
+  .check-chip input { width: 16px; height: 16px; accent-color: var(--accent-strong); margin: 0; }
+  .check-chip:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .freq-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  @media (min-width: 480px) { .freq-row { grid-template-columns: repeat(4, 1fr); } }
+  .freq-opt { position: relative; }
+  .freq-opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .freq-opt label {
+    display: block; text-align: center; padding: 10px 6px;
+    border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+    background: rgba(7, 13, 24, 0.6); font-size: 0.82rem; font-weight: 700; cursor: pointer; margin: 0;
+  }
+  .freq-opt input:checked + label { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .freq-opt input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .freq-opt .save { display: block; font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+
+  .estimate-box {
+    position: sticky; top: 76px;
+    background: linear-gradient(160deg, rgba(16, 185, 129, 0.16), var(--surface) 55%);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    border-radius: var(--radius); padding: 22px;
+  }
+  .estimate-total { font-size: clamp(2rem, 7vw, 2.8rem); font-weight: 800; color: var(--accent); line-height: 1.1; }
+  .estimate-line { display: flex; justify-content: space-between; gap: 12px; font-size: 0.88rem; padding: 5px 0; color: #cfdcee; }
+  .estimate-line.discount { color: var(--accent); font-weight: 700; }
+  .estimate-line.total { border-top: 1px solid var(--border-strong); margin-top: 8px; padding-top: 10px; font-weight: 800; color: var(--text); font-size: 1rem; }
+
+  /* Modal confirmation */
+  .confirm-wrap { text-align: center; padding: 8px 0 4px; }
+  .confirm-icon {
+    width: 62px; height: 62px; border-radius: 50%;
+    background: var(--accent-soft); border: 1px solid rgba(52, 211, 153, 0.5);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--accent); margin-bottom: 14px;
+  }
+  .ref-code {
+    display: inline-block; font-family: var(--mono); font-size: 0.9rem;
+    padding: 6px 12px; border-radius: 8px; background: rgba(7, 13, 24, 0.7);
+    border: 1px dashed var(--border-strong); margin: 6px 0 14px;
+  }
+  .confirm-summary { text-align: left; margin: 14px 0; }
+  .confirm-summary .estimate-line { color: var(--muted); }
+  .confirm-summary .estimate-line strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <div class="container inner">
+    <a class="back" href="https://abba52.github.io/">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg>
+      Mohammad Lawal · Portfolio
+    </a>
+    <div class="meta">
+      <span class="badge badge-purple">Concept Demo</span>
+      <span class="badge badge-neutral">Illustrative business — not a real client</span>
+    </div>
+  </div>
+</div>
+
+<!-- Concept site navigation -->
+<nav class="cl-nav" aria-label="Clearline site">
+  <div class="container inner">
+    <a class="cl-brand" href="#cl-top">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+      Clearline
+    </a>
+    <div class="cl-links">
+      <a href="#services">Services</a>
+      <a href="#estimator">Instant estimate</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="cl-actions">
+      <button class="btn btn-primary btn-sm" type="button" data-open-modal>Book a Quote</button>
+      <button class="hamburger" type="button" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+<div class="cl-mobile-menu" id="mobileMenu">
+  <a href="#services">Services</a>
+  <a href="#estimator">Instant estimate</a>
+  <a href="#faq">FAQ</a>
+  <a href="#" data-open-modal>Book a Quote →</a>
+</div>
+
+<main id="cl-top">
+
+  <!-- HERO -->
+  <header class="cl-hero">
+    <div class="container">
+      <span class="badge badge-purple">Concept redesign · replaces a “Coming Soon” page</span>
+      <h1 style="margin-top:16px;">A spotless home — <span style="color:var(--accent);">without the hassle.</span></h1>
+      <p class="lead">
+        Clearline Home &amp; Studio Cleaning brings the same dependable, detail-obsessed clean to every home,
+        flat and workspace in the city. Flat pricing, flexible schedules, and an instant estimate in under a minute.
+      </p>
+      <div class="row" style="margin-top:22px;">
+        <a class="btn btn-primary" href="#estimator">Get an instant estimate</a>
+        <button class="btn btn-ghost" type="button" data-open-modal>Book a Quote</button>
+      </div>
+      <div class="trust-row">
+        <span class="trust-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Flat, upfront pricing</span>
+        <span class="trust-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Same-week slots</span>
+        <span class="trust-chip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Recurring plans that save 20%</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- SERVICES -->
+  <section class="section" id="services" aria-labelledby="cl-services-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">What we clean</span>
+        <h2 id="cl-services-title">Every service, one flat price</h2>
+        <p>Pick what fits — or combine a few add-ons in the estimator below.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card service-card">
+          <span class="service-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg></span>
+          <h3>Regular Home Clean</h3>
+          <div class="from">From $79 / visit</div>
+          <p class="muted small">Dusting, vacuuming, mopping, kitchen surfaces, bathroom sanitising and tidy-up — the weekly essentials.</p>
+        </article>
+        <article class="card service-card">
+          <span class="service-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3.5"/></svg></span>
+          <h3>Deep Clean</h3>
+          <div class="from">From $139 / visit</div>
+          <p class="muted small">Every corner, skirting boards, grout, behind furniture and inside appliances on request — a full reset for your space.</p>
+        </article>
+        <article class="card service-card">
+          <span class="service-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/></svg></span>
+          <h3>Move-in / Move-out</h3>
+          <div class="from">From $159 / visit</div>
+          <p class="muted small">Empty-property top-to-bottom clean for handovers, deposits and a fresh start in a new home.</p>
+        </article>
+        <article class="card service-card">
+          <span class="service-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span>
+          <h3>Office &amp; Studio</h3>
+          <div class="from">From $115 / visit</div>
+          <p class="muted small">Desks, floors, kitchenette and washrooms for studios, co-working desks and small offices — after hours if needed.</p>
+        </article>
+        <article class="card service-card">
+          <span class="service-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-2.4z"/></svg></span>
+          <h3>Post-Renovation</h3>
+          <div class="from">From $179 / visit</div>
+          <p class="muted small">Dust removal after building work — walls, fixtures, floors and glass — so your new space is ready to live in.</p>
+        </article>
+        <article class="card service-card">
+          <span class="service-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></span>
+          <h3>Recurring Plans</h3>
+          <div class="from">Save up to 20%</div>
+          <p class="muted small">Weekly, fortnightly or monthly visits with the same trusted cleaner and a locked-in price.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESTIMATOR -->
+  <section class="section" id="estimator" aria-labelledby="est-title" style="background:var(--bg-soft);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Transparent pricing</span>
+        <h2 id="est-title">Instant package estimator</h2>
+        <p>Adjust your place and plan — the price updates live. No hidden fees.</p>
+      </div>
+
+      <div class="estimator-grid">
+        <form class="card" id="estimatorForm" aria-label="Package estimator" onsubmit="return false;">
+          <div class="form-row two">
+            <div class="field" style="margin-bottom:0;">
+              <label for="propType">Property type</label>
+              <select id="propType">
+                <option value="apartment">Apartment</option>
+                <option value="house">House</option>
+                <option value="office">Office / Studio</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="bedrooms">Bedrooms</label>
+              <select id="bedrooms">
+                <option value="0">Studio (0)</option>
+                <option value="1">1 bedroom</option>
+                <option value="2" selected>2 bedrooms</option>
+                <option value="3">3 bedrooms</option>
+                <option value="4">4 bedrooms</option>
+                <option value="5">5+ bedrooms</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row two" style="margin-top:14px;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="bathrooms">Bathrooms</label>
+              <select id="bathrooms">
+                <option value="1" selected>1 bathroom</option>
+                <option value="2">2 bathrooms</option>
+                <option value="3">3 bathrooms</option>
+                <option value="4">4+ bathrooms</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="planType">Clean type</label>
+              <select id="planType">
+                <option value="regular" selected>Regular clean</option>
+                <option value="deep">Deep clean (+$60)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:16px;margin-bottom:0;">
+            <label>How often?</label>
+            <div class="freq-row" role="radiogroup" aria-label="Cleaning frequency">
+              <div class="freq-opt">
+                <input type="radio" name="frequency" id="freqOne" value="one" checked>
+                <label for="freqOne">One-time<span class="save">no discount</span></label>
+              </div>
+              <div class="freq-opt">
+                <input type="radio" name="frequency" id="freqWeekly" value="weekly">
+                <label for="freqWeekly">Weekly<span class="save">save 20%</span></label>
+              </div>
+              <div class="freq-opt">
+                <input type="radio" name="frequency" id="freqBi" value="biweekly">
+                <label for="freqBi">Every 2 weeks<span class="save">save 12%</span></label>
+              </div>
+              <div class="freq-opt">
+                <input type="radio" name="frequency" id="freqMonthly" value="monthly">
+                <label for="freqMonthly">Monthly<span class="save">save 5%</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:16px;margin-bottom:0;">
+            <label>Add-ons</label>
+            <div class="check-row">
+              <label class="check-chip"><input type="checkbox" data-addon="fridge" data-price="25" data-label="Inside fridge"> Inside fridge +$25</label>
+              <label class="check-chip"><input type="checkbox" data-addon="oven" data-price="30" data-label="Inside oven"> Inside oven +$30</label>
+              <label class="check-chip"><input type="checkbox" data-addon="windows" data-price="35" data-label="Interior windows"> Interior windows +$35</label>
+              <label class="check-chip"><input type="checkbox" data-addon="laundry" data-price="25" data-label="Laundry & fold"> Laundry &amp; fold +$25</label>
+            </div>
+          </div>
+        </form>
+
+        <aside class="estimate-box" aria-live="polite">
+          <div class="small muted" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700;">Your estimate</div>
+          <div class="estimate-total" id="estimateTotal">$0</div>
+          <div class="small muted" id="estimateFrequencyNote">per visit · one-time clean</div>
+
+          <div class="divider"></div>
+          <div id="estimateBreakdown">
+            <!-- filled by JS -->
+          </div>
+
+          <p class="small muted" style="margin:14px 0 16px;">
+            Estimate only — final price is confirmed after a quick walkthrough. Concept demo: no real booking or payment happens here.
+          </p>
+          <button class="btn btn-primary" type="button" data-open-modal style="width:100%;">Book this clean</button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container" style="max-width:760px;">
+      <div class="section-head">
+        <span class="eyebrow">Questions</span>
+        <h2 id="faq-title">Frequently asked</h2>
+      </div>
+
+      <details class="accordion" open>
+        <summary>What’s included in a regular clean?</summary>
+        <div class="acc-body">Dusting of reachable surfaces, vacuuming and mopping floors, kitchen counter and sink wipe-down, bathroom sanitising, mirror cleaning and a general tidy. Add-ons like inside the fridge or oven can be added in the estimator.</div>
+      </details>
+
+      <details class="accordion">
+        <summary>Do I need to be home during the clean?</summary>
+        <div class="acc-body">Not at all. You can leave secure access instructions when you book, and the team will lock up and message you when the clean is finished.</div>
+      </details>
+
+      <details class="accordion">
+        <summary>Do I have to supply cleaning products or equipment?</summary>
+        <div class="acc-body">No — the team brings eco-friendly products and all equipment. If you prefer we use your own products, just note it in your booking.</div>
+      </details>
+
+      <details class="accordion">
+        <summary>How do recurring plans work?</summary>
+        <div class="acc-body">Choose weekly, every 2 weeks or monthly and you lock in the discount shown in the estimator. You get the same cleaner each visit, and you can skip or reschedule any visit with 24 hours’ notice.</div>
+      </details>
+
+      <details class="accordion">
+        <summary>What if I’m not happy with the clean?</summary>
+        <div class="acc-body">Tell us within 24 hours and we’ll come back and re-clean the areas you’re not happy with at no extra cost.</div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container inner">
+    <span>Clearline Home &amp; Studio Cleaning — <strong>Concept Demo</strong> (illustrative business, not a real client)</span>
+    <span><a href="https://abba52.github.io/">Built by Mohammad Lawal</a></span>
+  </div>
+</footer>
+
+<!-- BOOK A QUOTE MODAL -->
+<div class="modal-backdrop" id="quoteModal" role="dialog" aria-modal="true" aria-labelledby="quoteModalTitle">
+  <div class="modal">
+    <button class="modal-close" type="button" id="modalClose" aria-label="Close">✕</button>
+
+    <!-- Step 1: form -->
+    <div id="quoteFormWrap">
+      <span class="badge badge-purple">Concept Demo</span>
+      <h2 id="quoteModalTitle" style="margin-top:12px;font-size:1.4rem;">Book a Quote</h2>
+      <p class="small muted">Tell us about your space — we’ll confirm a time and exact price.</p>
+
+      <form id="quoteForm" novalidate style="margin-top:16px;">
+        <div class="form-row two">
+          <div class="field" data-qfield="qName">
+            <label for="qName">Full name *</label>
+            <input type="text" id="qName" placeholder="e.g. Tunde Adeyemi" autocomplete="name" maxlength="80">
+            <div class="error-msg">Please enter your name.</div>
+          </div>
+          <div class="field" data-qfield="qEmail">
+            <label for="qEmail">Email *</label>
+            <input type="email" id="qEmail" placeholder="you@email.com" autocomplete="email" maxlength="120">
+            <div class="error-msg">Please enter a valid email.</div>
+          </div>
+        </div>
+
+        <div class="form-row two">
+          <div class="field" data-qfield="qPhone">
+            <label for="qPhone">Phone <span class="muted" style="font-weight:400;">(optional)</span></label>
+            <input type="tel" id="qPhone" placeholder="+234…" autocomplete="tel" maxlength="30">
+          </div>
+          <div class="field" data-qfield="qService">
+            <label for="qService">Service *</label>
+            <select id="qService">
+              <option value="">Choose a service…</option>
+              <option value="Regular Home Clean">Regular Home Clean</option>
+              <option value="Deep Clean">Deep Clean</option>
+              <option value="Move-in / Move-out">Move-in / Move-out</option>
+              <option value="Office & Studio">Office &amp; Studio</option>
+              <option value="Post-Renovation">Post-Renovation</option>
+              <option value="Recurring Plan">Recurring Plan</option>
+            </select>
+            <div class="error-msg">Please choose a service.</div>
+          </div>
+        </div>
+
+        <div class="form-row two">
+          <div class="field" data-qfield="qDate">
+            <label for="qDate">Preferred date *</label>
+            <input type="date" id="qDate">
+            <div class="error-msg">Choose a date from today onward.</div>
+          </div>
+          <div class="field" data-qfield="qArea">
+            <label for="qArea">Area / address</label>
+            <input type="text" id="qArea" placeholder="Neighbourhood or street" maxlength="120">
+          </div>
+        </div>
+
+        <div class="field" data-qfield="qNotes">
+          <label for="qNotes">Anything we should know? <span class="muted" style="font-weight:400;">(optional)</span></label>
+          <textarea id="qNotes" placeholder="Pets, parking, keyless access, rooms to focus on…" style="min-height:84px;" maxlength="600"></textarea>
+        </div>
+
+        <div class="notice info small" id="quoteEstimateHint" style="margin-bottom:14px;">
+          Your current estimator total is <strong id="quoteEstimateInline">$0</strong> — it will be included with your request.
+        </div>
+
+        <button class="btn btn-primary" type="submit" style="width:100%;">Request my quote</button>
+        <p class="small muted center" style="margin:10px 0 0;">Concept demo — nothing is sent or booked.</p>
+      </form>
+    </div>
+
+    <!-- Step 2: confirmation -->
+    <div id="quoteConfirmWrap" class="confirm-wrap hidden">
+      <div class="confirm-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <h2 style="margin-bottom:4px;font-size:1.4rem;">Quote request received!</h2>
+      <p class="muted small" style="margin-bottom:4px;">Your reference number:</p>
+      <div class="ref-code" id="confirmRef">CL-000000</div>
+
+      <div class="confirm-summary" id="confirmSummary"></div>
+
+      <p class="small muted">
+        What happens next: Clearline would reply within one business day with a confirmed price and time slot.
+        <br><strong>This is a concept demo — no real booking was made.</strong>
+      </p>
+
+      <div class="row" style="justify-content:center;margin-top:14px;">
+        <button class="btn btn-primary" type="button" id="confirmDone">Done</button>
+        <button class="btn btn-ghost" type="button" id="confirmAnother">Book another</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // ---------- Mobile menu ----------
+  var hamburger = $('hamburger');
+  var mobileMenu = $('mobileMenu');
+  hamburger.addEventListener('click', function () {
+    var open = mobileMenu.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  mobileMenu.addEventListener('click', function (ev) {
+    if (ev.target.tagName === 'A') {
+      mobileMenu.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // ---------- Estimator ----------
+  var PROPERTY_BASE = { apartment: 79, house: 99, office: 115 };
+  var PROPERTY_LABEL = { apartment: 'Apartment', house: 'House', office: 'Office / studio' };
+  var FREQ = {
+    one: { label: 'one-time clean', rate: 0 },
+    weekly: { label: 'weekly plan', rate: 0.20 },
+    biweekly: { label: 'every 2 weeks', rate: 0.12 },
+    monthly: { label: 'monthly plan', rate: 0.05 }
+  };
+  var BED_COST = 22, BATH_COST = 28, DEEP_COST = 60;
+
+  function money(n) { return '$' + Math.round(n); }
+
+  function getEstimate() {
+    var prop = $('propType').value;
+    var beds = parseInt($('bedrooms').value, 10) || 0;
+    var baths = parseInt($('bathrooms').value, 10) || 1;
+    var plan = $('planType').value;
+    var freq = (document.querySelector('input[name="frequency"]:checked') || {}).value || 'one';
+
+    var baseFee = PROPERTY_BASE[prop] || 79;
+    var bedFee = beds * BED_COST;
+    var bathFee = baths * BATH_COST;
+    var deepFee = plan === 'deep' ? DEEP_COST : 0;
+
+    var addons = [];
+    var addonTotal = 0;
+    var boxes = document.querySelectorAll('#estimatorForm input[data-addon]');
+    for (var i = 0; i < boxes.length; i++) {
+      if (boxes[i].checked) {
+        var price = parseFloat(boxes[i].getAttribute('data-price')) || 0;
+        addons.push({ label: boxes[i].getAttribute('data-label'), price: price });
+        addonTotal += price;
+      }
+    }
+
+    var subtotal = baseFee + bedFee + bathFee + deepFee + addonTotal;
+    var rate = (FREQ[freq] || FREQ.one).rate;
+    var discount = subtotal * rate;
+    var total = Math.round(subtotal - discount);
+
+    return {
+      prop: prop, propLabel: PROPERTY_LABEL[prop], beds: beds, baths: baths, plan: plan,
+      freq: freq, freqLabel: (FREQ[freq] || FREQ.one).label, baseFee: baseFee,
+      bedFee: bedFee, bathFee: bathFee, deepFee: deepFee, addons: addons,
+      addonTotal: addonTotal, subtotal: subtotal, rate: rate, discount: discount, total: total
+    };
+  }
+
+  function renderEstimate() {
+    var e = getEstimate();
+    $('estimateTotal').textContent = money(e.total);
+    $('estimateFrequencyNote').textContent = 'per visit · ' + e.freqLabel;
+
+    var lines = [];
+    lines.push('<div class="estimate-line"><span>' + e.propLabel + ' base</span><span>' + money(e.baseFee) + '</span></div>');
+    if (e.beds > 0) {
+      lines.push('<div class="estimate-line"><span>Bedrooms (' + e.beds + ')</span><span>' + money(e.bedFee) + '</span></div>');
+    }
+    lines.push('<div class="estimate-line"><span>Bathrooms (' + e.baths + ')</span><span>' + money(e.bathFee) + '</span></div>');
+    if (e.deepFee > 0) {
+      lines.push('<div class="estimate-line"><span>Deep clean</span><span>' + money(e.deepFee) + '</span></div>');
+    }
+    for (var i = 0; i < e.addons.length; i++) {
+      lines.push('<div class="estimate-line"><span>' + escapeHtml(e.addons[i].label) + '</span><span>' + money(e.addons[i].price) + '</span></div>');
+    }
+    if (e.rate > 0) {
+      lines.push('<div class="estimate-line discount"><span>Plan discount (' + Math.round(e.rate * 100) + '%)</span><span>−' + money(e.discount) + '</span></div>');
+    }
+    lines.push('<div class="estimate-line total"><span>Estimated total</span><span>' + money(e.total) + '</span></div>');
+    $('estimateBreakdown').innerHTML = lines.join('');
+    $('quoteEstimateInline').textContent = money(e.total) + ' (' + e.freqLabel + ')';
+  }
+
+  $('estimatorForm').addEventListener('input', renderEstimate);
+  $('estimatorForm').addEventListener('change', renderEstimate);
+
+  // ---------- Quote modal ----------
+  var modalBackdrop = $('quoteModal');
+  var quoteFormWrap = $('quoteFormWrap');
+  var quoteConfirmWrap = $('quoteConfirmWrap');
+  var quoteForm = $('quoteForm');
+  var lastFocused = null;
+
+  function openModal() {
+    lastFocused = document.activeElement;
+    quoteFormWrap.classList.remove('hidden');
+    quoteConfirmWrap.classList.add('hidden');
+    modalBackdrop.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (!$('qDate').value) setDefaultDate();
+    renderEstimate();
+    setTimeout(function () { $('qName').focus(); }, 30);
+  }
+
+  function closeModal() {
+    modalBackdrop.classList.remove('open');
+    document.body.style.overflow = '';
+    if (lastFocused && lastFocused.focus) lastFocused.focus();
+  }
+
+  var openers = document.querySelectorAll('[data-open-modal]');
+  for (var o = 0; o < openers.length; o++) {
+    openers[o].addEventListener('click', function (ev) {
+      ev.preventDefault();
+      openModal();
+    });
+  }
+
+  $('modalClose').addEventListener('click', closeModal);
+  $('confirmDone').addEventListener('click', closeModal);
+  $('confirmAnother').addEventListener('click', function () {
+    quoteForm.reset();
+    setDefaultDate();
+    quoteFormWrap.classList.remove('hidden');
+    quoteConfirmWrap.classList.add('hidden');
+    setTimeout(function () { $('qName').focus(); }, 30);
+  });
+
+  modalBackdrop.addEventListener('click', function (ev) {
+    if (ev.target === modalBackdrop) closeModal();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal();
+  });
+
+  // Default date to tomorrow (local date)
+  function setDefaultDate() {
+    var d = new Date();
+    d.setDate(d.getDate() + 1);
+    var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    var today = new Date();
+    var todayLocal = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    $('qDate').min = todayLocal;
+    $('qDate').value = iso;
+  }
+  setDefaultDate();
+
+  function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || '').trim()); }
+
+  function setQError(id, bad) {
+    var field = quoteForm.querySelector('[data-qfield="' + id + '"]');
+    if (field) field.classList.toggle('invalid', bad);
+  }
+
+  function todayIso() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  quoteForm.addEventListener('input', function (ev) {
+    var f = ev.target.closest ? ev.target.closest('.field') : null;
+    if (f) f.classList.remove('invalid');
+  });
+  quoteForm.addEventListener('change', function (ev) {
+    var f = ev.target.closest ? ev.target.closest('.field') : null;
+    if (f) f.classList.remove('invalid');
+  });
+
+  quoteForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+
+    var name = $('qName').value.trim();
+    var email = $('qEmail').value.trim();
+    var phone = $('qPhone').value.trim();
+    var service = $('qService').value;
+    var date = $('qDate').value;
+    var area = $('qArea').value.trim();
+    var notes = $('qNotes').value.trim();
+
+    var bad = false;
+    if (name.length < 2) { setQError('qName', true); bad = true; } else setQError('qName', false);
+    if (!validEmail(email)) { setQError('qEmail', true); bad = true; } else setQError('qEmail', false);
+    if (!service) { setQError('qService', true); bad = true; } else setQError('qService', false);
+    if (!date || date < todayIso()) { setQError('qDate', true); bad = true; } else setQError('qDate', false);
+    if (bad) {
+      var first = quoteForm.querySelector('.field.invalid input, .field.invalid select');
+      if (first) first.focus();
+      return;
+    }
+
+    var est = getEstimate();
+    var ref = 'CL-' + Math.random().toString(36).slice(2, 6).toUpperCase() + Math.floor(10 + Math.random() * 89);
+
+    var prettyDate = date;
+    try {
+      var dd = new Date(date + 'T00:00:00');
+      prettyDate = dd.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+    } catch (err) { /* keep iso date */ }
+
+    $('confirmRef').textContent = ref;
+    $('confirmSummary').innerHTML =
+      '<div class="estimate-line"><span>Name</span><strong>' + escapeHtml(name) + '</strong></div>' +
+      '<div class="estimate-line"><span>Service</span><strong>' + escapeHtml(service) + '</strong></div>' +
+      '<div class="estimate-line"><span>Preferred date</span><strong>' + escapeHtml(prettyDate) + '</strong></div>' +
+      (area ? '<div class="estimate-line"><span>Area</span><strong>' + escapeHtml(area) + '</strong></div>' : '') +
+      (phone ? '<div class="estimate-line"><span>Phone</span><strong>' + escapeHtml(phone) + '</strong></div>' : '') +
+      '<div class="estimate-line"><span>Estimator total</span><strong>' + money(est.total) + ' · ' + escapeHtml(est.freqLabel) + '</strong></div>' +
+      (notes ? '<div class="estimate-line"><span>Notes</span><strong>' + escapeHtml(notes) + '</strong></div>' : '');
+
+    quoteFormWrap.classList.add('hidden');
+    quoteConfirmWrap.classList.remove('hidden');
+    $('confirmDone').focus();
+  });
+
+  // ---------- Init ----------
+  renderEstimate();
+})();
+</script>
+</body>
+</html>
